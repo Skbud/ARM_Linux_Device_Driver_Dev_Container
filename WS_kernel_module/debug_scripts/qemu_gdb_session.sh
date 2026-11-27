@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+qemu-system-arm -M sabrelite -smp 1 -m 1G   -display none -serial null -serial stdio   -kernel /workspaces/ARM_Linux_Device_Driver_Dev_Container/dependency/zImage   -dtb /workspaces/ARM_Linux_Device_Driver_Dev_Container/dependency/imx6q-sabrelite.dtb   -initrd /workspaces/ARM_Linux_Device_Driver_Dev_Container/dependency/rootfs.cpio.gz   -append "root=/dev/ram rdinit=/init"   -s -S

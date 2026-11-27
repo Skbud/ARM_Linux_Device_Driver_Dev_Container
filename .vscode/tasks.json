@@ -33,6 +33,31 @@
                 "panel": "shared"
             },
             "problemMatcher": []
+        },
+        {
+            "label": "build-my-module-debug-symbols",
+            "type": "shell",
+            "command": "./prepare_module_debug.sh",
+            "options": {
+                "cwd": "/workspaces/ARM_Linux_Device_Driver_Dev_Container/WS_kernel_module/debug_scripts"
+            }
+        },
+        {
+            "label": "launch-qemu-terminal",
+            "type": "shell",
+            "command": "/workspaces/ARM_Linux_Device_Driver_Dev_Container/WS_kernel_module/debug_scripts/qemu_gdb_session.sh",
+            "options": {
+                "cwd": "/workspaces/ARM_Linux_Device_Driver_Dev_Container/WS_kernel_module/debug_scripts"
+            }
+        }
+        ,
+        {
+            "label": "build-and-start-qemu-in-debug",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "launch-qemu-terminal",
+                "build-my-module-debug-symbols"
+            ]
         }
     ]
 }

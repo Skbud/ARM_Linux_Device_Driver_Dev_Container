@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "QEMU ARM Kernel Debug (DTB)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/dependency/linux/vmlinux",
+      "cwd": "${workspaceFolder}/dependency/linux",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb-multiarch",
+      "miDebuggerServerAddress": "localhost:1234",
+      "preLaunchTask": "build-my-module-debug-symbols",
+      "stopAtEntry": false,
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        },
+        {
+          "description": "Load module debug script after target setup",
+           "text": "source /workspaces/ARM_Linux_Device_Driver_Dev_Container/WS_kernel_module/debug_scripts/debug_my_module.gdb",
+            "ignoreFailures": false
+        }
+      ]
+    }
+  ]
+}

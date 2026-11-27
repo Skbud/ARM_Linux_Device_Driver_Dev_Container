@@ -1,5 +1,6 @@
 # Ignore heavy dependencies and kernel build artifacts
 dependency/
+ToDo.txt
 *.o
 *.ko
 *.dtb
