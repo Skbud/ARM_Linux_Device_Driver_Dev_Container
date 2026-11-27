@@ -3,8 +3,8 @@ FROM ubuntu:22.04
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install essential build tools, cross-compilers, and dependencies required for
-# Linux kernel, U-Boot, BusyBox, and Vim compilation.
+# Install essential build tools, cross-compilers, emulation, debugging, and dependencies
+# required for Linux kernel, U-Boot, BusyBox, and Vim compilation.
 RUN apt-get update && apt-get install -y \
     build-essential \
     crossbuild-essential-armhf \
@@ -13,6 +13,11 @@ RUN apt-get update && apt-get install -y \
     g++-arm-linux-gnueabihf \
     gcc-aarch64-linux-gnu \
     g++-aarch64-linux-gnu \
+    qemu-user \
+    qemu-user-static \
+    qemu-system-arm \
+    file \
+    gdb-multiarch \
     bc \
     bison \
     flex \
