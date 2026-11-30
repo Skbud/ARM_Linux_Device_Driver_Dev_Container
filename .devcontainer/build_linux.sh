@@ -5,8 +5,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 DEPENDENCY_DIR="$WORKSPACE_DIR/dependency"
 
-# defconfig placed in the same directory as this script (override via DEFCONFIG_PATH if needed)
+# Optional custom defconfig; if omitted or missing, falls back to vexpress_defconfig
 DEFCONFIG_PATH="${DEFCONFIG_PATH:-$SCRIPT_DIR/Custom_defconfig}"
+DTB_REL_PATH="arch/arm/boot/dts/arm/vexpress-v2p-ca9.dtb"
+DTB_OUT_NAME="vexpress-v2p-ca9.dtb"
 
 ARCH_NAME="arm"
 CROSS_COMPILE_PREFIX="arm-linux-gnueabihf-"
@@ -15,7 +17,7 @@ mkdir -p "$DEPENDENCY_DIR"
 cd "$DEPENDENCY_DIR"
 
 echo "=================================================="
-echo " 2. Linux Kernel Source & Build Pipeline"
+echo " 2. Linux Kernel Source & Build Pipeline (vexpress-a9)"
 echo "=================================================="
 
 if [ ! -d "linux" ]; then
@@ -23,25 +25,34 @@ if [ ! -d "linux" ]; then
     git clone https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git --depth 1 --branch linux-6.6.y linux
 fi
 
-if [ ! -f "$DEFCONFIG_PATH" ]; then
-    echo "Error: defconfig not found at '$DEFCONFIG_PATH'" >&2
-    exit 1
+cd linux
+make ARCH="$ARCH_NAME" CROSS_COMPILE="$CROSS_COMPILE_PREFIX" mrproper
+
+if [ -f "$DEFCONFIG_PATH" ]; then
+    echo ">>> Applying custom defconfig from: $DEFCONFIG_PATH"
+    cp "$DEFCONFIG_PATH" .config
+    make ARCH="$ARCH_NAME" CROSS_COMPILE="$CROSS_COMPILE_PREFIX" olddefconfig
+else
+    echo ">>> Custom defconfig not found at '$DEFCONFIG_PATH'; using vexpress_defconfig..."
+    make ARCH="$ARCH_NAME" CROSS_COMPILE="$CROSS_COMPILE_PREFIX" vexpress_defconfig
 fi
 
-echo ">>> Applying defconfig from: $DEFCONFIG_PATH"
-cd linux
-cp "$DEFCONFIG_PATH" .config
-make ARCH="$ARCH_NAME" CROSS_COMPILE="$CROSS_COMPILE_PREFIX" olddefconfig
+# Ensure initramfs and devtmpfs are available for rootfs.cpio.gz + /init
+./scripts/config \
+    --enable CONFIG_BLK_DEV_INITRD \
+    --enable CONFIG_DEVTMPFS \
+    --enable CONFIG_DEVTMPFS_MOUNT \
+    --enable CONFIG_DEBUG_KERNEL \
+    --enable CONFIG_DEBUG_INFO
 
-./scripts/config --enable CONFIG_DEBUG_KERNEL --enable CONFIG_DEBUG_INFO
 make ARCH="$ARCH_NAME" CROSS_COMPILE="$CROSS_COMPILE_PREFIX" olddefconfig
 
 echo ">>> Building Linux Kernel, zImage, DTB, and modules..."
 make ARCH="$ARCH_NAME" CROSS_COMPILE="$CROSS_COMPILE_PREFIX" -j"$(nproc)" zImage dtbs modules
 
-# Copy requested artifacts to dependency dir
+# Copy artifacts to dependency dir
 cp arch/arm/boot/zImage "$DEPENDENCY_DIR/zImage"
-cp arch/arm/boot/dts/nxp/imx/imx6q-sabrelite.dtb "$DEPENDENCY_DIR/imx6q-sabrelite.dtb"
+cp "$DTB_REL_PATH" "$DEPENDENCY_DIR/$DTB_OUT_NAME"
 cd ..
 
 echo ">>> Linux Kernel step completed successfully!"
