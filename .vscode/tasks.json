@@ -18,7 +18,7 @@
             ],
             "group": {
                 "kind": "build",
-                "isDefault": true
+                "isDefault": false
             }
         },
         {
@@ -52,12 +52,17 @@
         }
         ,
         {
-            "label": "build-and-start-qemu-in-debug",
+            "label": "build-LKM-with-Debug",
             "dependsOrder": "sequence",
             "dependsOn": [
-                "launch-qemu-terminal",
+                "Build LKM (ARM)",
                 "build-my-module-debug-symbols"
-            ]
+            ],
+
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
         }
     ]
 }
